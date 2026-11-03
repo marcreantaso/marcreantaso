@@ -2,43 +2,379 @@
   "use strict";
 
   var root = document.documentElement;
-  var button = document.getElementById("theme");
-  var mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  var emailAddress = "reantasomarcgian@gmail.com";
+  var projects = {
+    pseudopy: {
+      title: "PseudoPy",
+      summary: "A pseudocode-to-Python translator and offline-first PWA for learning and teaching programming.",
+      problem: "Beginners need useful feedback while learning logic, even when connectivity is unreliable.",
+      solution: "A deterministic translator handles IF/ELSE, FOR, WHILE, FUNCTION, SET, and DISPLAY, then runs Python in-browser with Skulpt.",
+      decisions: ["Service Worker and IndexedDB support offline use.", "Student, instructor, and admin dashboards keep the learning workflow together.", "Errors are explained instead of silently producing invalid output."],
+      stack: "Vanilla JavaScript, Skulpt, Service Worker, IndexedDB"
+    },
+    agriguard: {
+      title: "AgriGuard",
+      summary: "A precision-agriculture IoT platform for sensor monitoring, crop analysis, and field alerts.",
+      problem: "Farm teams need a mobile-first view of field conditions and actionable alerts.",
+      solution: "A Vite-powered dashboard connects the monitoring experience to relational data and authenticated server behavior.",
+      decisions: ["Four relational tables organize the application data.", "bcrypt hashes and HTTP-only JWT cookies protect authentication.", "The system is deployed as one Vercel project."],
+      stack: "React, TypeScript, Vite, Tailwind CSS, Neon PostgreSQL, Drizzle ORM"
+    },
+    cadet: {
+      title: "CaDeT",
+      summary: "A career digital twin with an explainable alignment model and what-if simulator.",
+      problem: "Career planning is easier to trust when the reasoning behind an alignment score is visible.",
+      solution: "Five weighted signals are shown on screen, while accepted plans become concrete 14-day experiments.",
+      decisions: ["Skills, project evidence, experience, ACTOR progress, and declared intent remain inspectable.", "IndexedDB keeps the tool local-first with no account required.", "Vitest supports confidence in the scoring behavior."],
+      stack: "React, TypeScript, Vite, Dexie, Vitest"
+    },
+    wastelink: {
+      title: "WasteLink PH",
+      summary: "An offline-first PWA designed for informal waste pickers in low-connectivity environments.",
+      problem: "Field records must remain safe and usable when the signal drops or devices are constrained.",
+      solution: "A custom Service Worker, IndexedDB storage, and a thumb-first layout keep the core workflow available.",
+      decisions: ["Safe-area-aware CSS supports mobile devices.", "Minimal dependencies keep installation small.", "Local persistence protects field records between connections."],
+      stack: "React 18, Vite, IndexedDB, Service Worker"
+    },
+    gian: {
+      title: "GIAN",
+      summary: "A personal finance and net-worth tracker deployed on Vercel.",
+      problem: "Personal money tracking benefits from a simple place to review balances and net worth.",
+      solution: "A focused tracker provides a straightforward view of personal financial information.",
+      decisions: ["The experience prioritizes clarity over unnecessary complexity.", "The public deployment is available to try on Vercel."],
+      stack: "Deployed on Vercel"
+    }
+  };
 
   function getCurrentTheme() {
     var selectedTheme = root.getAttribute("data-theme");
-    return selectedTheme || (mediaQuery.matches ? "dark" : "light");
+    return selectedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   }
 
-  function updateButtonLabel() {
-    button.textContent = getCurrentTheme() === "dark" ? "Light mode" : "Dark mode";
-  }
-
-  function loadSavedTheme() {
+  function setupTheme() {
+    var button = document.getElementById("theme");
+    if (!button) return;
     try {
       var savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        root.setAttribute("data-theme", savedTheme);
+      if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
+    } catch (error) {
+      console.warn("Theme preference could not be loaded.", error);
+    }
+    function updateLabel() {
+      button.textContent = getCurrentTheme() === "dark" ? "Light mode" : "Dark mode";
+    }
+    button.addEventListener("click", function () {
+      var nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", nextTheme);
+      try {
+        localStorage.setItem("theme", nextTheme);
+      } catch (error) {
+        console.warn("Theme preference could not be saved.", error);
       }
-    } catch (error) {
-      // Theme preference remains usable when storage is unavailable.
-    }
+      updateLabel();
+    });
+    updateLabel();
   }
 
-  function toggleTheme() {
-    var nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", nextTheme);
-
-    try {
-      localStorage.setItem("theme", nextTheme);
-    } catch (error) {
-      // The selected theme still applies for the current page view.
+  function setupMobileNavigation() {
+    var toggle = document.getElementById("menu-toggle");
+    var navigation = document.getElementById("main-nav");
+    if (!toggle || !navigation) return;
+    function closeMenu() {
+      toggle.classList.remove("is-open");
+      navigation.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation menu");
     }
-
-    updateButtonLabel();
+    toggle.addEventListener("click", function () {
+      var isOpen = navigation.classList.toggle("is-open");
+      toggle.classList.toggle("is-open", isOpen);
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+    });
+    navigation.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", closeMenu);
+    });
+    document.addEventListener("click", function (event) {
+      if (!navigation.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 760) closeMenu();
+    });
   }
 
-  loadSavedTheme();
-  updateButtonLabel();
-  button.addEventListener("click", toggleTheme);
+  function setupProgressAndReveals() {
+    var progress = document.getElementById("scroll-progress");
+    var backToTop = document.getElementById("back-to-top");
+    var revealItems = document.querySelectorAll(".reveal");
+    var observer = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 }) : null;
+    revealItems.forEach(function (item) {
+      if (observer) observer.observe(item);
+      else item.classList.add("visible");
+    });
+    function updateScrollState() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var percent = max > 0 ? (window.scrollY / max) * 100 : 0;
+      if (progress) progress.style.width = percent + "%";
+      if (backToTop) backToTop.classList.toggle("visible", window.scrollY > 500);
+    }
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    if (backToTop) backToTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    updateScrollState();
+  }
+
+  function setupRoleText() {
+    var role = document.getElementById("role-text");
+    if (!role) return;
+    var roles = ["Software Developer", "AI & Application Development Enthusiast", "Offline-first Builder"];
+    var index = 0;
+    window.setInterval(function () {
+      index = (index + 1) % roles.length;
+      role.classList.add("role-changing");
+      window.setTimeout(function () {
+        role.textContent = roles[index];
+        role.classList.remove("role-changing");
+      }, 180);
+    }, 3200);
+  }
+
+  function setupFilters() {
+    document.querySelectorAll("[data-filter]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var filter = button.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(function (item) { item.classList.toggle("active", item === button); });
+        document.querySelectorAll(".project[data-category]").forEach(function (project) {
+          project.classList.toggle("is-hidden", filter !== "all" && !project.dataset.category.split(" ").includes(filter));
+        });
+      });
+    });
+    document.querySelectorAll("[data-skill-filter]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var filter = button.dataset.skillFilter;
+        document.querySelectorAll("[data-skill-filter]").forEach(function (item) { item.classList.toggle("active", item === button); });
+        document.querySelectorAll(".skill-card[data-skill]").forEach(function (card) {
+          var visible = filter === "all" || card.dataset.skill === filter || (filter === "frontend" && card.dataset.skill === "languages") || (filter === "backend" && card.dataset.skill === "languages");
+          card.classList.toggle("is-hidden", !visible);
+        });
+      });
+    });
+  }
+
+  function setupProjectModal() {
+    var modal = document.getElementById("project-modal");
+    var title = document.getElementById("modal-title");
+    var content = document.getElementById("modal-content");
+    if (!modal || !title || !content) return;
+    function openProject(key) {
+      var project = projects[key];
+      if (!project) return;
+      title.textContent = project.title;
+      content.innerHTML = "<p>" + project.summary + "</p><h3>Problem</h3><p>" + project.problem + "</p><h3>Solution and implementation</h3><p>" + project.solution + "</p><h3>Engineering decisions</h3><ul>" + project.decisions.map(function (item) { return "<li>" + item + "</li>"; }).join("") + "</ul><p><strong>Stack:</strong> " + project.stack + "</p>";
+      modal.showModal();
+    }
+    document.querySelectorAll("[data-project-open]").forEach(function (button) {
+      button.addEventListener("click", function () { openProject(button.dataset.projectOpen); });
+    });
+    document.getElementById("modal-close").addEventListener("click", function () { modal.close(); });
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) modal.close();
+    });
+  }
+
+  function setupTerminal() {
+    var form = document.getElementById("terminal-form");
+    var input = document.getElementById("terminal-input");
+    var output = document.getElementById("terminal-output");
+    if (!form || !input || !output) return;
+    var history = [];
+    var commands = {
+      help: "Commands: about, skills, projects, pseudopy, agriguard, cadet, wastelink, gian, education, achievements, contact, github, clear",
+      about: "Marc is a Computer Science student and software developer focused on practical, offline-first systems.",
+      skills: "TypeScript, JavaScript, Java, Python, SQL, React, Vite, Node.js, PostgreSQL, IndexedDB, Service Workers, Vitest.",
+      projects: "Projects: PseudoPy, AgriGuard, CaDeT, WasteLink PH, and GIAN. Use the project section for details.",
+      pseudopy: projects.pseudopy.summary,
+      agriguard: projects.agriguard.summary,
+      cadet: projects.cadet.summary,
+      wastelink: projects.wastelink.summary,
+      gian: projects.gian.summary,
+      education: "BS Computer Science at Pamantasan ng Cabuyao, College of Computing Studies.",
+      achievements: "Champion of The Great Flavor Byte, the ACCS × Lucky Me Idea Noodling Competition, for AgriGuard.",
+      contact: "Email: " + emailAddress,
+      github: "https://github.com/marcreantaso"
+    };
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var command = input.value.trim().toLowerCase();
+      if (!command) return;
+      history.push(command);
+      output.insertAdjacentHTML("beforeend", "<p class=\"command\">$ " + command.replace(/[&<>]/g, "") + "</p>");
+      if (command === "clear") output.innerHTML = "";
+      else output.insertAdjacentHTML("beforeend", "<p class=\"" + (commands[command] ? "" : "error") + "\">" + (commands[command] || "Unknown command. Type help for available commands.") + "</p>");
+      input.value = "";
+      output.scrollTop = output.scrollHeight;
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowUp" && history.length) input.value = history[history.length - 1];
+    });
+  }
+
+  function setupCommandPalette() {
+    var palette = document.getElementById("command-palette");
+    var openButton = document.getElementById("command-open");
+    var input = document.getElementById("palette-input");
+    var results = document.getElementById("palette-results");
+    if (!palette || !openButton || !input || !results) return;
+    var options = [
+      ["About", "#about"], ["Projects", "#projects"], ["Skills", "#skills"], ["Awards", "#awards"], ["Terminal", "#terminal"], ["Contact", "#contact"]
+    ];
+    function render(query) {
+      results.innerHTML = options.filter(function (option) { return option[0].toLowerCase().includes(query.toLowerCase()); }).map(function (option) {
+        return "<button type=\"button\" data-target=\"" + option[1] + "\">" + option[0] + "</button>";
+      }).join("");
+      results.querySelectorAll("button").forEach(function (button) {
+        button.addEventListener("click", function () { palette.close(); document.querySelector(button.dataset.target).scrollIntoView({ behavior: "smooth" }); });
+      });
+    }
+    function openPalette() { palette.showModal(); input.value = ""; render(""); input.focus(); }
+    openButton.addEventListener("click", openPalette);
+    input.addEventListener("input", function () { render(input.value); });
+    document.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openPalette(); }
+    });
+  }
+
+  function setupContact() {
+    var form = document.getElementById("contact-form");
+    var status = document.getElementById("form-status");
+    var copyButton = document.getElementById("copy-email");
+    if (form && status) form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(form);
+      var subject = encodeURIComponent(data.get("subject"));
+      var body = encodeURIComponent("Name: " + data.get("name") + "\nEmail: " + data.get("email") + "\n\n" + data.get("message"));
+      window.location.href = "mailto:" + emailAddress + "?subject=" + subject + "&body=" + body;
+      status.textContent = "Your email client should open with the message prepared.";
+    });
+    if (copyButton) copyButton.addEventListener("click", function () {
+      navigator.clipboard.writeText(emailAddress).then(function () {
+        copyButton.textContent = "Email copied";
+        setTimeout(function () { copyButton.textContent = "Copy email"; }, 1800);
+      }).catch(function () {
+        window.location.href = "mailto:" + emailAddress;
+      });
+    });
+  }
+
+  function setupGithub() {
+    var grid = document.getElementById("github-grid");
+    if (!grid) return;
+    var controller = new AbortController();
+    window.setTimeout(function () { controller.abort(); }, 7000);
+    fetch("https://api.github.com/users/marcreantaso/repos?sort=updated&per_page=6", {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal
+    }).then(function (response) {
+      if (!response.ok) throw new Error("GitHub returned " + response.status);
+      return response.json();
+    }).then(function (repositories) {
+      if (!Array.isArray(repositories) || repositories.length === 0) {
+        grid.innerHTML = '<div class="card">No public repositories were returned right now. Visit <a href="https://github.com/marcreantaso">GitHub</a> to browse projects.</div>';
+        return;
+      }
+      grid.innerHTML = repositories.map(function (repository) {
+        var description = repository.description || "No repository description provided.";
+        return '<article class="card github-card reveal visible"><h3>' + repository.name + '</h3><p>' + description.replace(/[&<>]/g, "") + '</p><div class="repo-meta"><span>' + (repository.language || "Mixed") + '</span><span>★ ' + repository.stargazers_count + '</span><span>⑂ ' + repository.forks_count + '</span></div><div class="links"><a href="' + repository.html_url + '">View repository ↗</a></div></article>';
+      }).join("");
+    }).catch(function (error) {
+      grid.innerHTML = '<div class="card">GitHub activity is unavailable right now. <a href="https://github.com/marcreantaso">Open GitHub profile ↗</a></div>';
+      console.warn("GitHub repositories could not be loaded.", error);
+    });
+  }
+
+  function setupContributions() {
+    var widget = document.getElementById("contribution-widget");
+    var grid = document.getElementById("contribution-grid");
+    var total = document.getElementById("contribution-total");
+    var year = document.getElementById("contribution-year");
+    var months = document.getElementById("contribution-months");
+    var close = document.getElementById("contribution-close");
+    var toggle = document.getElementById("contribution-toggle");
+    if (!widget || !grid || !total || !year || !months || !close || !toggle) return;
+
+    function setVisibility(isVisible) {
+      widget.classList.toggle("is-hidden", !isVisible);
+      toggle.classList.toggle("is-visible", !isVisible);
+      toggle.setAttribute("aria-expanded", String(isVisible));
+    }
+
+    function renderFallback() {
+      total.textContent = "Unavailable";
+      year.textContent = "GitHub activity";
+      grid.innerHTML = '<p class="contribution-error">Live activity is temporarily unavailable. <a href="https://github.com/marcreantaso">Open GitHub ↗</a></p>';
+      months.innerHTML = "";
+    }
+
+    function renderContributions(payload) {
+      var contributions = Array.isArray(payload.contributions) ? payload.contributions : [];
+      var totals = payload.total || {};
+      var latestYear = Object.keys(totals).sort().pop() || new Date().getFullYear();
+      var count = Number(totals[latestYear]);
+      total.textContent = Number.isFinite(count) ? count.toLocaleString() : contributions.reduce(function (sum, item) { return sum + Number(item.count || 0); }, 0).toLocaleString();
+      year.textContent = latestYear === "lastYear" ? "in the last year" : "contributions in " + latestYear;
+      grid.innerHTML = "";
+      months.innerHTML = "";
+
+      ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].forEach(function (month) {
+        var label = document.createElement("span");
+        label.textContent = month;
+        months.appendChild(label);
+      });
+
+      contributions.slice(-371).forEach(function (item) {
+        var cell = document.createElement("span");
+        var level = Math.max(0, Math.min(4, Number(item.level || 0)));
+        cell.className = "contribution-cell level-" + level;
+        cell.title = item.date + ": " + item.count + " contribution" + (item.count === 1 ? "" : "s");
+        cell.setAttribute("role", "img");
+        cell.setAttribute("aria-label", cell.title);
+        grid.appendChild(cell);
+      });
+    }
+
+    fetch("https://github-contributions-api.jogruber.de/v4/marcreantaso?y=last", { headers: { Accept: "application/json" } })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Contribution service returned " + response.status);
+        return response.json();
+      })
+      .then(renderContributions)
+      .catch(function (error) {
+        renderFallback();
+        console.warn("GitHub contributions could not be loaded.", error);
+      });
+
+    close.addEventListener("click", function () {
+      setVisibility(false);
+    });
+    toggle.addEventListener("click", function () {
+      setVisibility(true);
+    });
+  }
+
+  setupTheme();
+  setupMobileNavigation();
+  setupProgressAndReveals();
+  setupRoleText();
+  setupFilters();
+  setupProjectModal();
+  setupTerminal();
+  setupCommandPalette();
+  setupContact();
+  setupGithub();
+  setupContributions();
 }());
