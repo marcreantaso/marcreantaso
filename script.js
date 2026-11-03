@@ -289,10 +289,10 @@
       }
       grid.innerHTML = repositories.map(function (repository) {
         var description = repository.description || "No repository description provided.";
-        return '<article class="card github-card reveal visible"><h3>' + repository.name + '</h3><p>' + description.replace(/[&<>]/g, "") + '</p><div class="repo-meta"><span>' + (repository.language || "Mixed") + '</span><span>★ ' + repository.stargazers_count + '</span><span>⑂ ' + repository.forks_count + '</span></div><div class="links"><a href="' + repository.html_url + '">View repository ↗</a></div></article>';
+        return '<article class="card github-card reveal visible"><h3>' + repository.name + '</h3><p>' + description.replace(/[&<>]/g, "") + '</p><div class="repo-meta"><span>' + (repository.language || "Mixed") + '</span><span>★ ' + repository.stargazers_count + '</span><span>⑂ ' + repository.forks_count + '</span></div><div class="links"><a href="' + repository.html_url + '">View repository <i class="pixel-arrow" aria-hidden="true"></i></a></div></article>';
       }).join("");
     }).catch(function (error) {
-      grid.innerHTML = '<div class="card">GitHub activity is unavailable right now. <a href="https://github.com/marcreantaso">Open GitHub profile ↗</a></div>';
+      grid.innerHTML = '<div class="card">GitHub activity is unavailable right now. <a href="https://github.com/marcreantaso">Open GitHub profile <i class="pixel-arrow" aria-hidden="true"></i></a></div>';
       console.warn("GitHub repositories could not be loaded.", error);
     });
   }
@@ -316,7 +316,7 @@
     function renderFallback() {
       total.textContent = "Unavailable";
       year.textContent = "GitHub activity";
-      grid.innerHTML = '<p class="contribution-error">Live activity is temporarily unavailable. <a href="https://github.com/marcreantaso">Open GitHub ↗</a></p>';
+      grid.innerHTML = '<p class="contribution-error">Live activity is temporarily unavailable. <a href="https://github.com/marcreantaso">Open GitHub <i class="pixel-arrow" aria-hidden="true"></i></a></p>';
       months.innerHTML = "";
     }
 
