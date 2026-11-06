@@ -353,6 +353,24 @@ nav a:hover {
   transition: transform 0.12s, box-shadow 0.12s;
 }
 
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 54px;
+  padding: 10px;
+}
+
+.icon-btn svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 .btn.alt {
   background: var(--card);
   color: var(--ink);

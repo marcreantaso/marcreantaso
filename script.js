@@ -12,6 +12,15 @@
       decisions: ["Service Worker and IndexedDB support offline use.", "Student, instructor, and admin dashboards keep the learning workflow together.", "Errors are explained instead of silently producing invalid output."],
       stack: "Vanilla JavaScript, Skulpt, Service Worker, IndexedDB"
     },
+    fruituu: {
+      title: "Fruit-Tuu Bites",
+      summary: "Online storefront and ordering flow for a handmade puto business.",
+      problem: "Customers need a simple way to choose puto flavors by the box and prepare an order for pickup or delivery.",
+      solution: "I built a storefront with flavor selection, live box and peso totals, customer details, and a generated order message that can be copied and sent to the owners.",
+      decisions: ["The catalog presents ube, pandan, and mango puto as distinct box choices.", "Cart state updates the running box count and total as customers adjust quantities.", "The order flow keeps pickup or delivery details in the generated message without requiring a checkout account."],
+      stack: "HTML, CSS and JavaScript (no package.json present)",
+      role: "Co-founder and developer"
+    },
     agriguard: {
       title: "AgriGuard",
       summary: "A precision-agriculture IoT platform for sensor monitoring, crop analysis, and field alerts.",
@@ -201,11 +210,12 @@
     if (!form || !input || !output) return;
     var history = [];
     var commands = {
-      help: "Commands: about, skills, projects, pseudopy, agriguard, cadet, wastelink, gian, education, achievements, contact, github, clear",
+      help: "Commands: about, skills, projects, pseudopy, fruituu, agriguard, cadet, wastelink, gian, education, achievements, contact, github, clear",
       about: "Marc is a Computer Science student and software developer focused on practical, offline-first systems.",
       skills: "TypeScript, JavaScript, Java, Python, SQL, React, Vite, Node.js, PostgreSQL, IndexedDB, Service Workers, Vitest.",
-      projects: "Projects: PseudoPy, AgriGuard, CaDeT, WasteLink PH, and GIAN. Use the project section for details.",
+      projects: "Projects: PseudoPy, Fruit-Tuu Bites, AgriGuard, CaDeT, WasteLink PH, and GIAN. Use the project section for details.",
       pseudopy: projects.pseudopy.summary,
+      fruituu: projects.fruituu.summary,
       agriguard: projects.agriguard.summary,
       cadet: projects.cadet.summary,
       wastelink: projects.wastelink.summary,
@@ -270,8 +280,12 @@
     });
     if (copyButton) copyButton.addEventListener("click", function () {
       navigator.clipboard.writeText(emailAddress).then(function () {
-        copyButton.textContent = "Email copied";
-        setTimeout(function () { copyButton.textContent = "Copy email"; }, 1800);
+        copyButton.setAttribute("aria-label", "Email copied");
+        copyButton.setAttribute("title", "Email copied");
+        setTimeout(function () {
+          copyButton.setAttribute("aria-label", "Copy email");
+          copyButton.setAttribute("title", "Copy email");
+        }, 1800);
       }).catch(function () {
         window.location.href = "mailto:" + emailAddress;
       });
