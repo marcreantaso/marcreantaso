@@ -296,6 +296,14 @@
   function setupGithub() {
     var grid = document.getElementById("github-grid");
     if (!grid) return;
+    var repositoryDescriptions = {
+      PseudoPy: "An offline-first pseudocode-to-Python translator for programming education.",
+      "marcreantaso-porftfolio": "The source code for Marc Gian Reantaso's interactive developer portfolio.",
+      CaDeT: "A career digital twin with explainable alignment and what-if planning.",
+      AgriGuard: "A precision-agriculture platform for field monitoring, crop analysis, and alerts.",
+      Scheduler: "A Progressive Web App for organizing schedules and tasks.",
+      LibrarySystem: "A Java project for managing library records and lending workflows."
+    };
     var controller = new AbortController();
     window.setTimeout(function () { controller.abort(); }, 7000);
     fetch("https://api.github.com/users/marcreantaso/repos?sort=updated&per_page=6", {
@@ -310,7 +318,7 @@
         return;
       }
       grid.innerHTML = repositories.map(function (repository) {
-        var description = repository.description || "No repository description provided.";
+        var description = repository.description || repositoryDescriptions[repository.name] || "An open-source software project by Marc Gian Reantaso.";
         return '<article class="card github-card reveal visible"><h3>' + repository.name + '</h3><p>' + description.replace(/[&<>]/g, "") + '</p><div class="repo-meta"><span>' + (repository.language || "Mixed") + '</span><span>★ ' + repository.stargazers_count + '</span><span>⑂ ' + repository.forks_count + '</span></div><div class="links"><a href="' + repository.html_url + '">View repository <i class="pixel-arrow" aria-hidden="true"></i></a></div></article>';
       }).join("");
     }).catch(function (error) {
