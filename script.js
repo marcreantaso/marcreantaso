@@ -66,7 +66,9 @@
       console.warn("Theme preference could not be loaded.", error);
     }
     function updateLabel() {
-      button.textContent = getCurrentTheme() === "dark" ? "Light mode" : "Dark mode";
+      var nextMode = getCurrentTheme() === "dark" ? "light" : "dark";
+      button.setAttribute("aria-label", "Switch to " + nextMode + " mode");
+      button.setAttribute("title", "Switch to " + nextMode + " mode");
     }
     button.addEventListener("click", function () {
       var nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
