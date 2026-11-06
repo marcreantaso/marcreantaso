@@ -51,6 +51,11 @@
     return selectedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   }
 
+  function setupImageAccessibility() {
+    var portrait = document.querySelector(".mascot img");
+    if (portrait && !portrait.alt) portrait.alt = "Portrait of Marc Gian R. Reantaso";
+  }
+
   function setupTheme() {
     var button = document.getElementById("theme");
     if (!button) return;
@@ -271,6 +276,21 @@
     });
   }
 
+  function setupResearch() {
+    var copyButton = document.getElementById("copy-citation");
+    var citation = document.getElementById("citation-text");
+    if (!copyButton || !citation || !navigator.clipboard) return;
+    copyButton.addEventListener("click", function () {
+      navigator.clipboard.writeText(citation.textContent).then(function () {
+        copyButton.textContent = "Citation copied";
+        window.setTimeout(function () { copyButton.textContent = "Copy citation"; }, 1800);
+      }).catch(function () {
+        copyButton.textContent = "Copy unavailable";
+        window.setTimeout(function () { copyButton.textContent = "Copy citation"; }, 1800);
+      });
+    });
+  }
+
   function setupGithub() {
     var grid = document.getElementById("github-grid");
     if (!grid) return;
@@ -366,6 +386,7 @@
     });
   }
 
+  setupImageAccessibility();
   setupTheme();
   setupMobileNavigation();
   setupProgressAndReveals();
@@ -375,6 +396,7 @@
   setupTerminal();
   setupCommandPalette();
   setupContact();
+  setupResearch();
   setupGithub();
   setupContributions();
 }());

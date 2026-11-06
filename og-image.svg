@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Marc Gian Reantaso</title>
+  <desc id="desc">Web and Progressive Web App developer and Computer Science researcher</desc>
+  <rect width="1200" height="630" fill="#f5f8ff"/>
+  <rect x="54" y="54" width="1092" height="522" rx="34" fill="#4c7df0" stroke="#141a33" stroke-width="8"/>
+  <text x="100" y="210" fill="#ffffff" font-family="Arial, sans-serif" font-size="76" font-weight="700">Marc Gian Reantaso</text>
+  <text x="104" y="300" fill="#ffffff" font-family="Arial, sans-serif" font-size="40">Web &amp; PWA Developer</text>
+  <text x="104" y="360" fill="#ffffff" font-family="Arial, sans-serif" font-size="40">Computer Science Researcher</text>
+  <text x="104" y="470" fill="#e3ebff" font-family="monospace" font-size="28">PseudoPy · Progressive Web Apps · Research</text>
+</svg>
