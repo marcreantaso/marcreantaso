@@ -275,11 +275,20 @@ nav a:hover {
   text-transform: uppercase;
 }
 
+.hero .eyebrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .status-dot {
   display: inline-block;
+  flex: 0 0 auto;
   width: 0.65rem;
   height: 0.65rem;
-  margin-right: 0.35rem;
+  margin: 0.32em 0 0;
   border-radius: 50%;
   background: #35b86b;
   box-shadow: 0 0 0 4px color-mix(in srgb, #35b86b 20%, transparent);
@@ -888,6 +897,7 @@ footer {
   .hero { grid-template-columns: 1fr; padding: 24px 0 40px; gap: 24px; }
   .hero h1 { font-size: clamp(2.8rem, 16vw, 5rem); }
   .hero-role { font-size: 0.95rem; }
+  .hero .eyebrow { font-size: 0.8rem; letter-spacing: 0.02em; }
   .mascot { width: min(270px, 75vw); order: -1; }
   section { padding: 34px 0; }
   .card { padding: 18px; }
