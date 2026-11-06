@@ -139,7 +139,7 @@
   function setupRoleText() {
     var role = document.getElementById("role-text");
     if (!role) return;
-    var roles = ["Software Developer", "AI & Application Development Enthusiast", "Offline-first Builder"];
+    var roles = ["Software Developer", "SEO Specialist", "Web & PWA Developer", "Computer Science Researcher", "Offline-first Builder"];
     var index = 0;
     window.setInterval(function () {
       index = (index + 1) % roles.length;
