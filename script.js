@@ -148,7 +148,7 @@
   function setupRoleText() {
     var role = document.getElementById("role-text");
     if (!role) return;
-    var roles = ["Software Developer", "SEO Specialist", "Web & PWA Developer", "Computer Science Researcher", "Offline-first Builder"];
+    var roles = ["Web Developer", "Software Developer", "Digital Product Builder", "SEO Specialist", "Web & PWA Developer", "Computer Science Researcher", "Offline-first Builder"];
     var index = 0;
     window.setInterval(function () {
       index = (index + 1) % roles.length;
@@ -167,6 +167,13 @@
         document.querySelectorAll("[data-filter]").forEach(function (item) { item.classList.toggle("active", item === button); });
         document.querySelectorAll(".project[data-category]").forEach(function (project) {
           project.classList.toggle("is-hidden", filter !== "all" && !project.dataset.category.split(" ").includes(filter));
+        });
+        document.querySelectorAll(".project-group[data-group]").forEach(function (label) {
+          var cards = document.querySelectorAll('.project[data-group="' + label.dataset.group + '"]');
+          var hasVisibleCard = Array.prototype.some.call(cards, function (card) {
+            return !card.classList.contains("is-hidden");
+          });
+          label.hidden = !hasVisibleCard;
         });
       });
     });
@@ -349,65 +356,199 @@
     var months = document.getElementById("contribution-months");
     var close = document.getElementById("contribution-close");
     var toggle = document.getElementById("contribution-toggle");
-    if (!widget || !grid || !total || !year || !months || !close || !toggle) return;
+    var scroll = document.getElementById("contribution-scroll");
+    var tooltip = document.getElementById("contribution-tooltip");
+    var calendar = widget && widget.querySelector(".contribution-calendar");
+    if (!widget || !grid || !total || !year || !months || !close || !toggle || !scroll || !tooltip || !calendar) return;
 
+    var cellSize = parseFloat(getComputedStyle(calendar).getPropertyValue("--cell")) || 10;
+    var gapSize = parseFloat(getComputedStyle(calendar).getPropertyValue("--gap")) || 3;
+
+    function parseDate(value) { return new Date(value + "T00:00:00Z"); }
+    function addDays(date, days) {
+      var next = new Date(date.getTime());
+      next.setUTCDate(next.getUTCDate() + days);
+      return next;
+    }
+    function daysBetween(from, to) { return Math.round((to - from) / 86400000); }
+    function formatDate(date) {
+      return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    }
     function setVisibility(isVisible) {
       widget.classList.toggle("is-hidden", !isVisible);
       toggle.classList.toggle("is-visible", !isVisible);
       toggle.setAttribute("aria-expanded", String(isVisible));
     }
-
-    function renderFallback() {
+    function showError(message) {
+      widget.setAttribute("aria-busy", "false");
       total.textContent = "Unavailable";
       year.textContent = "GitHub activity";
-      grid.innerHTML = '<p class="contribution-error">Live activity is temporarily unavailable. <a href="https://github.com/marcreantaso">Open GitHub <i class="pixel-arrow" aria-hidden="true"></i></a></p>';
+      grid.classList.add("is-error");
+      grid.innerHTML = '<p class="contribution-error">' + message + '</p>';
       months.innerHTML = "";
     }
+    function hideTooltip() { tooltip.hidden = true; }
+    function showTooltip(cell) {
+      var date = parseDate(cell.dataset.date);
+      var count = Number(cell.dataset.count) || 0;
+      var level = Number(cell.dataset.level) || 0;
+      tooltip.textContent = "";
+      var heading = document.createElement("strong");
+      heading.textContent = formatDate(date);
+      var detail = document.createElement("span");
+      detail.textContent = count + " contribution" + (count === 1 ? "" : "s") + " · intensity " + level + " of 4";
+      tooltip.appendChild(heading);
+      tooltip.appendChild(document.createElement("br"));
+      tooltip.appendChild(detail);
+      tooltip.hidden = false;
+
+      var cellRect = cell.getBoundingClientRect();
+      var left = cellRect.left + cellRect.width / 2 - tooltip.offsetWidth / 2;
+      left = Math.max(4, Math.min(left, window.innerWidth - tooltip.offsetWidth - 4));
+      var top = cellRect.top - tooltip.offsetHeight - 8;
+      if (top < 4) top = cellRect.bottom + 8;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    }
+
+    grid.addEventListener("mouseover", function (event) {
+      var cell = event.target.closest ? event.target.closest(".contribution-cell") : null;
+      if (cell) showTooltip(cell);
+    });
+    grid.addEventListener("mouseleave", hideTooltip);
+    scroll.addEventListener("scroll", hideTooltip, { passive: true });
 
     function renderContributions(payload) {
-      var contributions = Array.isArray(payload.contributions) ? payload.contributions : [];
-      var totals = payload.total || {};
-      var latestYear = Object.keys(totals).sort().pop() || new Date().getFullYear();
-      var count = Number(totals[latestYear]);
-      total.textContent = Number.isFinite(count) ? count.toLocaleString() : contributions.reduce(function (sum, item) { return sum + Number(item.count || 0); }, 0).toLocaleString();
-      year.textContent = latestYear === "lastYear" ? "in the last year" : "contributions in " + latestYear;
-      grid.innerHTML = "";
-      months.innerHTML = "";
+      var contributions = Array.isArray(payload.contributions) ? payload.contributions.filter(function (item) {
+        return item && /^\d{4}-\d{2}-\d{2}$/.test(item.date);
+      }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }) : [];
+      if (!contributions.length) {
+        widget.setAttribute("aria-busy", "false");
+        total.textContent = "0";
+        year.textContent = "in the last year";
+        grid.classList.add("is-error");
+        grid.innerHTML = '<p class="contribution-error">No contribution data available for the last year.</p>';
+        months.textContent = "";
+        return;
+      }
 
-      ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].forEach(function (month) {
-        var label = document.createElement("span");
-        label.textContent = month;
-        months.appendChild(label);
-      });
+      var byDate = {};
+      contributions.forEach(function (item) { byDate[item.date] = item; });
+      var startDate = parseDate(contributions[0].date);
+      var endDate = parseDate(contributions[contributions.length - 1].date);
+      var leading = startDate.getUTCDay();
+      var dayCount = daysBetween(startDate, endDate) + 1;
+      var weeks = Math.ceil((leading + dayCount) / 7);
+      var gridStart = addDays(startDate, -leading);
 
-      contributions.slice(-371).forEach(function (item) {
+      calendar.style.setProperty("--weeks", String(weeks));
+      grid.classList.remove("is-error");
+      grid.textContent = "";
+      months.textContent = "";
+      hideTooltip();
+
+      var sum = 0;
+      for (var i = 0; i < weeks * 7; i += 1) {
+        var date = addDays(gridStart, i);
+        var key = date.toISOString().slice(0, 10);
+        var inRange = i >= leading && i < leading + dayCount;
+        var item = inRange ? byDate[key] : null;
+        var count = item ? Math.max(0, Number(item.count) || 0) : 0;
+        var level = item ? Math.max(0, Math.min(4, Number(item.level) || 0)) : 0;
+        if (inRange) sum += count;
+
         var cell = document.createElement("span");
-        var level = Math.max(0, Math.min(4, Number(item.level || 0)));
         cell.className = "contribution-cell level-" + level;
-        cell.title = item.date + ": " + item.count + " contribution" + (item.count === 1 ? "" : "s");
+        cell.dataset.date = key;
+        cell.dataset.count = String(count);
+        cell.dataset.level = String(level);
         cell.setAttribute("role", "img");
-        cell.setAttribute("aria-label", cell.title);
+        cell.setAttribute("aria-label", formatDate(date) + ": " + count + " contribution" + (count === 1 ? "" : "s") + ", intensity " + level + " of 4");
         grid.appendChild(cell);
-      });
+      }
+
+      var lastColumn = -4;
+      for (var cursor = new Date(startDate.getTime()); cursor <= endDate; cursor = addDays(cursor, 1)) {
+        if (cursor.getUTCDate() !== 1) continue;
+        var column = Math.floor(daysBetween(gridStart, cursor) / 7);
+        if (column - lastColumn < 2) continue;
+        var label = document.createElement("span");
+        label.textContent = cursor.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+        label.style.left = (column * (cellSize + gapSize)) + "px";
+        months.appendChild(label);
+        lastColumn = column;
+      }
+
+      total.textContent = sum.toLocaleString();
+      year.textContent = "in the last year";
+      widget.setAttribute("aria-busy", "false");
     }
 
-    fetch("https://github-contributions-api.jogruber.de/v4/marcreantaso?y=last", { headers: { Accept: "application/json" } })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Contribution service returned " + response.status);
-        return response.json();
-      })
-      .then(renderContributions)
-      .catch(function (error) {
-        renderFallback();
-        console.warn("GitHub contributions could not be loaded.", error);
-      });
+    var controller = "AbortController" in window ? new AbortController() : null;
+    var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 8000) : null;
+    fetch("https://github-contributions-api.jogruber.de/v4/marcreantaso?y=last", {
+      headers: { Accept: "application/json" },
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      if (!response.ok) throw new Error("Contribution service returned " + response.status);
+      return response.json();
+    }).then(function (payload) {
+      if (timeout) window.clearTimeout(timeout);
+      renderContributions(payload);
+    }).catch(function (error) {
+      if (timeout) window.clearTimeout(timeout);
+      showError('Live activity is temporarily unavailable. <a href="https://github.com/marcreantaso">Open GitHub <i class="pixel-arrow" aria-hidden="true"></i></a>');
+      console.warn("GitHub contributions could not be loaded.", error);
+    });
 
     close.addEventListener("click", function () {
+      hideTooltip();
       setVisibility(false);
     });
     toggle.addEventListener("click", function () {
       setVisibility(true);
     });
+  }
+
+  function setupSpidermanScene() {
+    var host = document.querySelector("[data-spiderman-scene]");
+    if (!host || !("IntersectionObserver" in window)) return;
+    var stage = host.querySelector(".spiderman-stage");
+    var canvasHost = host.querySelector(".spiderman-canvas");
+    if (!stage || !canvasHost) return;
+
+    var supportsWebGL = false;
+    try {
+      var probe = document.createElement("canvas");
+      supportsWebGL = Boolean(window.WebGLRenderingContext && (probe.getContext("webgl2") || probe.getContext("webgl")));
+    } catch (error) {
+      supportsWebGL = false;
+    }
+    if (!supportsWebGL) return;
+
+    var reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var started = false;
+    var disposed = false;
+    var cleanup = null;
+    var observer = new IntersectionObserver(function (entries) {
+      if (started || !entries.some(function (entry) { return entry.isIntersecting; })) return;
+      started = true;
+      observer.disconnect();
+      import("./spiderman-scene.js").then(function (module) {
+        if (disposed) return;
+        return module.createSpiderManScene(canvasHost, { stage: stage, reduceMotion: reduceMotion }).then(function (disposeScene) {
+          cleanup = disposeScene;
+        });
+      }).catch(function (error) {
+        console.warn("3D scene could not be loaded; keeping the static fallback.", error);
+      });
+    }, { rootMargin: "200px" });
+    observer.observe(host);
+
+    window.addEventListener("pagehide", function () {
+      disposed = true;
+      if (cleanup) cleanup();
+    }, { once: true });
   }
 
   setupImageAccessibility();
@@ -423,4 +564,5 @@
   setupResearch();
   setupGithub();
   setupContributions();
+  setupSpidermanScene();
 }());
