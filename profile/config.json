@@ -1,0 +1,126 @@
+{
+  "username": "marcreantaso",
+  "name": "marcz",
+  "role": "system developer",
+  "location": "cabuyao city, laguna, philippines",
+  "avatar": {
+    "url": "https://github.com/marcreantaso.png?size=400",
+    "fallbackPath": "profile/assets/avatar.png",
+    "gridSize": 40,
+    "cropZoom": 1.0,
+    "cropOffsetX": 0,
+    "cropOffsetY": 0
+  },
+  "font": {
+    "family": "JetBrains Mono",
+    "path": "profile/assets/JetBrainsMono-Regular.ttf"
+  },
+  "theme": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "secondary": "#7A5E5A",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "secondary": "#A98F8B",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  },
+  "about": [
+    {
+      "message": "feat(profile): building animated SVG GitHub profile cards",
+      "date": "2026-12-20"
+    },
+    {
+      "message": "chore(learn): exploring computer vision & real-time systems",
+      "date": "2026-12-13"
+    },
+    {
+      "message": "ship(web): delivered full-stack campus gate monitoring",
+      "date": "2026-11-20"
+    },
+    {
+      "message": "init(dev): started building web & system software",
+      "date": "2024-01-01"
+    }
+  ],
+  "stack": [
+    { "name": "JavaScript", "icon": "siJavascript" },
+    { "name": "TypeScript", "icon": "siTypescript" },
+    { "name": "Node.js", "icon": "siNodedotjs" },
+    { "name": "Vue.js", "icon": "siVuedotjs" },
+    { "name": "PHP", "icon": "siPhp" },
+    { "name": "Laravel", "icon": "siLaravel" },
+    { "name": "Python", "icon": "siPython" },
+    { "name": "OpenCV", "icon": "siOpencv" },
+    { "name": "MySQL", "icon": "siMysql" },
+    { "name": "PostgreSQL", "icon": "siPostgresql" },
+    { "name": "Docker", "icon": "siDocker" },
+    { "name": "Linux", "icon": "siLinux" },
+    { "name": "Git", "icon": "siGit" },
+    { "name": "GitHub", "icon": "siGithub" },
+    { "name": "Tailwind CSS", "icon": "siTailwindcss" },
+    { "name": "Vite", "icon": "siVite" }
+  ],
+  "projects": [
+    {
+      "name": "pnc-gate-monitoring",
+      "url": "https://github.com/marcreantaso/pnc-gate-monitoring",
+      "description": "Real-time campus gate monitoring system with face recognition and live camera streams.",
+      "language": "Vue",
+      "languageColor": "#41B883",
+      "tags": ["laravel", "vue", "opencv"]
+    },
+    {
+      "name": "marcreantaso",
+      "url": "https://github.com/marcreantaso/marcreantaso",
+      "description": "Animated SVG GitHub profile README generated with Node.js and zero frameworks.",
+      "language": "JavaScript",
+      "languageColor": "#F1E05A",
+      "tags": ["svg", "nodejs", "automation"]
+    },
+    {
+      "name": "system-starter-api",
+      "url": "https://github.com/marcreantaso",
+      "description": "Placeholder project — update name, link, and description in profile/config.json.",
+      "language": "PHP",
+      "languageColor": "#4F5D95",
+      "tags": ["api", "rest", "mysql"]
+    },
+    {
+      "name": "cli-devtools",
+      "url": "https://github.com/marcreantaso",
+      "description": "Placeholder project — update name, link, and description in profile/config.json.",
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "tags": ["cli", "tools", "linux"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/marcreantaso",
+      "icon": "siInstagram"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/marcreantaso",
+      "icon": "siGithub"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/marcreantaso",
+      "icon": "siLinkedin"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:marcreantaso@example.com",
+      "icon": "email"
+    }
+  ]
+}
