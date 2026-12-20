@@ -16,6 +16,6 @@ text{font-family:'JBM',monospace}
 @media (prefers-reduced-motion:reduce){.pop,.fade,.drop,.flip,.draw,.hl{animation:none!important}.sweep{display:none!important}.hl{opacity:0}}
 </style>
 
-<rect x="0.5" y="0.5" width="319" height="139" rx="14" fill="#140A0B" stroke="#2E1A1C"/>
-<g style="--d:10s"><g class="fade" style="animation-delay:100ms" fill="none" stroke="#FBF3EC" stroke-width="2.25" stroke-linejoin="round"><rect x="32" y="58.48" width="36" height="23.04" rx="2.88"/><path d="M32 59.92 L50 72.16 L68 59.92"/></g><text class="fade" style="animation-delay:250ms" x="86" y="84" font-size="18" fill="#FBF3EC" text-anchor="start">Email</text></g>
+<rect x="0.5" y="0.5" width="319" height="139" rx="14" fill="#0A130B" stroke="#1D2E1E"/>
+<g style="--d:10s"><g class="fade" style="animation-delay:100ms" fill="none" stroke="#F0F7EF" stroke-width="2.25" stroke-linejoin="round"><rect x="32" y="58.48" width="36" height="23.04" rx="2.88"/><path d="M32 59.92 L50 72.16 L68 59.92"/></g><text class="fade" style="animation-delay:250ms" x="86" y="84" font-size="18" fill="#F0F7EF" text-anchor="start">Email</text></g>
 </svg>

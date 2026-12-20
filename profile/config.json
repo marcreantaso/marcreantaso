@@ -17,18 +17,18 @@
   },
   "theme": {
     "light": {
-      "card": "#FBF3EC",
-      "border": "#EAD3CC",
-      "text": "#1E0B0C",
-      "secondary": "#7A5E5A",
-      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+      "card": "#F4F8F1",
+      "border": "#D9E7D4",
+      "text": "#0E1F10",
+      "secondary": "#5C7A5E",
+      "squares": ["#E9F3E6", "#C3E4BC", "#86CF7E", "#2EA043", "#146B2B"]
     },
     "dark": {
-      "card": "#140A0B",
-      "border": "#2E1A1C",
-      "text": "#FBF3EC",
-      "secondary": "#A98F8B",
-      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+      "card": "#0A130B",
+      "border": "#1D2E1E",
+      "text": "#F0F7EF",
+      "secondary": "#93AE95",
+      "squares": ["#0E1D10", "#1B3D1F", "#237A35", "#2EA043", "#6BE07A"]
     }
   },
   "about": [

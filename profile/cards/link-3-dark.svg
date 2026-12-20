@@ -16,6 +16,6 @@ text{font-family:'JBM',monospace}
 @media (prefers-reduced-motion:reduce){.pop,.fade,.drop,.flip,.draw,.hl{animation:none!important}.sweep{display:none!important}.hl{opacity:0}}
 </style>
 
-<rect x="0.5" y="0.5" width="319" height="139" rx="14" fill="#140A0B" stroke="#2E1A1C"/>
-<g style="--d:10s"><g class="fade" style="animation-delay:100ms"><rect x="32" y="52" width="36" height="36" rx="6.48" fill="none" stroke="#FBF3EC" stroke-width="2.25"/><text x="50" y="77.2" font-size="18" text-anchor="middle" fill="#FBF3EC">in</text></g><text class="fade" style="animation-delay:250ms" x="86" y="84" font-size="18" fill="#FBF3EC" text-anchor="start">LinkedIn</text></g>
+<rect x="0.5" y="0.5" width="319" height="139" rx="14" fill="#0A130B" stroke="#1D2E1E"/>
+<g style="--d:10s"><g class="fade" style="animation-delay:100ms"><rect x="32" y="52" width="36" height="36" rx="6.48" fill="none" stroke="#F0F7EF" stroke-width="2.25"/><text x="50" y="77.2" font-size="18" text-anchor="middle" fill="#F0F7EF">in</text></g><text class="fade" style="animation-delay:250ms" x="86" y="84" font-size="18" fill="#F0F7EF" text-anchor="start">LinkedIn</text></g>
 </svg>
