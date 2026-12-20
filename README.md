@@ -1,7 +1,7 @@
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg">
-  <img alt="marcz, system developer in cabuyao city, laguna, philippines" src="profile/cards/header-light.svg" width="100%">
+  <img alt="marcz, System Developer in Cabuyao City, Laguna, Philippines" src="profile/cards/header-light.svg" width="100%">
 </picture></p>
 
 <picture>
